@@ -164,3 +164,19 @@ steps:
       all:
         - { property: "documentationLinks.0.uri", exists: true }
         - { property: "documentationLinks.0.uri", notEquals: "" }
+
+  # 10. No two icon components directly inside the style frames may share the
+  # exact same name. `assert.uniqueName` compares the nodes of the current
+  # selection against each other, so we select the icon components of all
+  # three frames first. A duplicate usually means an accidental copy-paste
+  # that was never renamed.
+  - uses: select
+    with:
+      types: [FRAME]
+      nameMatches: "^(Light|Regular|Filled)$"
+      scope: top-level
+  - uses: select.children # icon components
+  - uses: assert.uniqueName
+    name: No duplicate icon names
+    description: No two icon components inside the Light, Regular and Filled frames may share the exact same name. A duplicate usually means an accidental copy-paste that was never renamed.
+    severity: error
